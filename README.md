@@ -2,6 +2,8 @@
 
 A study and productivity web app built with React and Vite to help manage focus sessions, ambient audio, and daily study tasks.
 
+## Live Demo https://msowe785.github.io/focus-pulse/
+
 ## Features
 
 - **Pomodoro Timer:** Switch between Focus, Short Break, and Long Break modes with Start/Reset controls.
