@@ -112,6 +112,10 @@ export default function App() {
   }, [darkMode]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
+
+  useEffect(() => {
     localStorage.setItem("focus_tasks", JSON.stringify(tasks));
   }, [tasks]);
 
