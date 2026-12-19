@@ -446,9 +446,9 @@ export default function App() {
               </button>
               <button
                 onClick={() => setAmbientSound("lofi")}
-                className={`flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-medium rounded-xl border transition ${ambientSound === "lofi" ? "bg-indigo-50 dark:bg-indigo-950/50 border-indigo-500 text-indigo-600 dark:text-indigo-400" : "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-500"}`}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-medium rounded-xl border transition whitespace-nowrap ${ambientSound === "lofi" ? "bg-indigo-50 dark:bg-indigo-950/50 border-indigo-500 text-indigo-600 dark:text-indigo-400" : "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-500"}`}
               >
-                <Radio className="w-3.5 h-3.5" /> Lo-Fi
+                <Radio className="w-3.5 h-3.5 shrink-0" /> Lo-Fi
               </button>
             </div>
           </div>
