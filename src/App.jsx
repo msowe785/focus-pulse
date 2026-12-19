@@ -10,19 +10,15 @@ import {
   Coffee,
   Radio,
   Plus,
-  CheckCircle,
-  CheckCircle2, 
+  CheckCircle2,
   CheckSquare,
-  Square,
   Trash2,
   BarChart2,
-  Settings,
   Clock,
   Moon,
   Sun,
   Flame,
   Circle,
-  Check,
 } from "lucide-react";
 
 import confetti from "canvas-confetti";
@@ -112,10 +108,6 @@ export default function App() {
   }, [darkMode]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  }, [darkMode]);
-
-  useEffect(() => {
     localStorage.setItem("focus_tasks", JSON.stringify(tasks));
   }, [tasks]);
 
@@ -160,13 +152,10 @@ export default function App() {
 
       for (let i = 0; i < bufferSize; i++) {
         if (ambientSound === "rain") {
-          // Pink/Brownish noise approximation for rain
           output[i] = (Math.random() * 2 - 1) * 0.5;
         } else if (ambientSound === "cafe") {
-          // Rumble noise for background chatter/cafe
           output[i] = (Math.random() * 2 - 1) * 0.2;
         } else {
-          // Low drone hum for lofi vibe
           output[i] = Math.sin(i / 20) * 0.1;
         }
       }
@@ -215,7 +204,7 @@ export default function App() {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5 note
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
       gain.gain.setValueAtTime(0.1, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
       osc.connect(gain);
@@ -241,18 +230,17 @@ export default function App() {
       if (mode === "focus") {
         confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
 
-        // Log minutes to today's day in the weekly chart
-        const todayIndex = (new Date().getDay() + 6) % 7; // 
-        setStats((prev) => {
-          const updatedWeekly = [...prev.weeklyData];
-          updatedWeekly[todayIndex].minutes += 25;
-          return {
-            ...prev,
-            totalMinutes: prev.totalMinutes + 25,
-            sessionsCompleted: prev.sessionsCompleted + 1,
-            weeklyData: updatedWeekly,
-          };
-        });
+        const todayIndex = (new Date().getDay() + 6) % 7;
+        setStats((prev) => ({
+          ...prev,
+          totalMinutes: prev.totalMinutes + 25,
+          sessionsCompleted: prev.sessionsCompleted + 1,
+          weeklyData: prev.weeklyData.map((entry, idx) =>
+            idx === todayIndex
+              ? { ...entry, minutes: entry.minutes + 25 }
+              : entry
+          ),
+        }));
       }
     }
     return () => clearInterval(interval);
@@ -292,16 +280,43 @@ export default function App() {
   };
 
   const toggleTask = (id) => {
+    const targetTask = tasks.find((t) => t.id === id);
+    if (!targetTask) return;
+
+    const nextState = !targetTask.completed;
+    const deltaMinutes = 10;
+
     setTasks(
-      tasks.map((t) => {
-        if (t.id === id) {
-          const nextState = !t.completed;
-          if (nextState) confetti({ particleCount: 30, spread: 50 });
-          return { ...t, completed: nextState };
-        }
-        return t;
-      }),
+      tasks.map((t) => (t.id === id ? { ...t, completed: nextState } : t))
     );
+
+    if (nextState) {
+      confetti({ particleCount: 30, spread: 50 });
+    }
+
+    const todayIndex = (new Date().getDay() + 6) % 7;
+    setStats((prev) => {
+      const updatedWeekly = prev.weeklyData.map((entry, idx) =>
+        idx === todayIndex
+          ? {
+              ...entry,
+              minutes: Math.max(
+                0,
+                entry.minutes + (nextState ? deltaMinutes : -deltaMinutes)
+              ),
+            }
+          : entry
+      );
+
+      return {
+        ...prev,
+        totalMinutes: Math.max(
+          0,
+          prev.totalMinutes + (nextState ? deltaMinutes : -deltaMinutes)
+        ),
+        weeklyData: updatedWeekly,
+      };
+    });
   };
 
   const deleteTask = (id) => {
